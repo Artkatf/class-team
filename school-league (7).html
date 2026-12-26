@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Школьная футбольная лига</title>
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#05080f;--panel:#0d1524;--panel2:#122036;
+--line:rgba(64,170,220,.28);
+--acc:#2AA8E0;--acc2:#63ccff;
+--txt:#e9f3fb;--mut:#7f95ab;
+--win:#3fb95a;--loss:#e0652a;--draw:#c9b03f;
+}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#0d1c33 0%,#05080f 62%) fixed,#05080f;color:var(--txt);font-family:'PT Sans',Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(6,10,18,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.logo{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#1a6fa8);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;color:#04121c;box-shadow:0 0 14px rgba(42,168,224,.45);flex:none}
+.l1{font-weight:bold;letter-spacing:.07em;font-size:13px}
+.l2{font-size:10px;color:var(--mut);letter-spacing:.08em;margin-top:2px}
+.admchip{margin-left:auto;transform:skewX(-10deg);background:var(--acc);color:#04121c;font-size:10px;font-weight:bold;letter-spacing:.1em;padding:3px 10px}
+.admchip>span{display:inline-block;transform:skewX(10deg)}
+main{max-width:560px;margin:0 auto;padding:14px 12px 90px}
+.page{display:none}
+.page.active{display:block}
+.plate{background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);padding:14px;margin:0 0 12px}
+.ptitle{font-size:12px;letter-spacing:.14em;color:var(--acc2);font-weight:bold;margin-bottom:12px;position:relative;padding-left:11px;text-transform:uppercase}
+.ptitle::before{content:'';position:absolute;left:0;top:1px;bottom:1px;width:3px;background:var(--acc);transform:skewX(-14deg)}
+.hero{text-align:center;padding:22px 14px}
+.hero-tag{display:inline-block;transform:skewX(-10deg);background:var(--acc);color:#04121c;font-weight:bold;font-size:11px;letter-spacing:.14em;padding:4px 12px}
+.hero-tag>span{display:inline-block;transform:skewX(10deg)}
+.next-teams{font-size:26px;font-weight:bold;letter-spacing:.03em;margin:12px 0 4px}
+.next-meta{color:var(--mut);font-size:13px}
+.cd{display:flex;justify-content:center;gap:8px;margin:16px 0 8px;flex-wrap:wrap}
+.cd-cell{transform:skewX(-10deg);background:#0a1424;border:1px solid var(--line);padding:9px 6px;min-width:62px}
+.cd-cell>div{transform:skewX(10deg)}
+.cd-num{font-size:24px;font-weight:bold;color:var(--acc2);font-variant-numeric:tabular-nums}
+.cd-lab{font-size:10px;letter-spacing:.14em;color:var(--mut);margin-top:2px}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,.02);border:1px solid rgba(64,170,220,.14);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);margin-bottom:8px}
+.mtime{font-size:12px;color:var(--mut);min-width:42px;font-variant-numeric:tabular-nums}
+.mteams{flex:1;min-width:0}
+.mline{display:flex;justify-content:space-between;gap:8px;font-weight:bold;font-size:15px}
+.mside{font-size:11px;color:var(--mut);margin-top:2px}
+.score{transform:skewX(-10deg);background:#0a1424;border:1px solid var(--line);padding:5px 10px;font-weight:bold;color:var(--acc2);min-width:58px;text-align:center;font-variant-numeric:tabular-nums;flex:none}
+.score>span{display:inline-block;transform:skewX(10deg)}
+.chip{font-size:10px;letter-spacing:.08em;padding:4px 9px;transform:skewX(-10deg);flex:none;font-weight:bold}
+.chip>span{display:inline-block;transform:skewX(10deg)}
+.chip.up{background:rgba(63,185,90,.16);color:var(--win)}
+.chip.live{background:rgba(42,168,224,.2);color:var(--acc2)}
+.chip.future{background:rgba(201,176,63,.16);color:#e8d27a}
+.dhead{font-size:11px;letter-spacing:.12em;color:var(--mut);margin:16px 0 8px;text-transform:uppercase}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+.fbtn{flex:1;padding:10px 0;background:#0a1424;border:1px solid var(--line);color:var(--mut);font-family:inherit;font-size:12px;letter-spacing:.1em;font-weight:bold;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);transition:.2s}
+.fbtn:hover{color:var(--acc2)}
+.fbtn.active{background:linear-gradient(135deg,var(--acc),#1a7fb8);color:#04121c;border-color:transparent}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10px;letter-spacing:.08em;color:var(--mut);text-align:center;padding:7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 4px;text-align:center;border-bottom:1px solid rgba(64,170,220,.1);white-space:nowrap}
+td.tleft{text-align:left}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover{background:rgba(42,168,224,.08)}
+.tdot{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:#04121c;margin-right:7px;vertical-align:middle;flex:none}
+td.pts{color:var(--acc2);font-weight:bold}
+.hint{color:var(--mut);font-size:12px;margin:10px 2px 0}
+.btn{display:block;width:100%;padding:11px;background:linear-gradient(135deg,var(--acc),#1a7fb8);color:#04121c;border:0;font-weight:bold;letter-spacing:.08em;font-size:13px;cursor:pointer;font-family:inherit;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:.2s;text-transform:uppercase}
+.btn:hover{filter:brightness(1.15)}
+.btn2{display:block;width:100%;padding:10px;background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:bold;letter-spacing:.06em;font-size:12px;cursor:pointer;font-family:inherit;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:.2s;text-transform:uppercase}
+.btn2:hover{color:var(--acc2)}
+.btn2.danger{color:var(--loss);border-color:rgba(224,101,42,.45)}
+.btn2.danger:hover{background:rgba(224,101,42,.12);color:#ffb08c}
+.gap{height:8px}
+label{display:block;font-size:11px;letter-spacing:.1em;color:var(--mut);margin-bottom:5px;text-transform:uppercase}
+select,input[type=date],input[type=time],input[type=password]{width:100%;padding:10px;background:#0a1424;border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:15px}
+input[type=number]{width:58px;padding:8px 4px;background:#0a1424;border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:14px;text-align:center}
+select:focus,input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.form-row{margin-bottom:10px}
+.form-row.two{display:flex;gap:10px}
+.form-row.two>div{flex:1}
+.adm-note{font-size:13px;color:var(--mut);line-height:1.5;margin-bottom:12px}
+.amatch{border:1px solid rgba(64,170,220,.14);padding:10px;margin-bottom:10px;background:rgba(255,255,255,.02)}
+.am-info{font-size:13px;margin-bottom:8px;line-height:1.4}
+.am-info .am-date{color:var(--mut);font-size:12px}
+.am-teams{font-weight:bold;font-size:14px;margin-top:2px}
+.sc-row{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.sc-row .lbl{font-size:11px;letter-spacing:.08em;color:var(--mut)}
+.sc-colon{color:var(--mut);font-weight:bold}
+.am-actions{display:flex;gap:6px}
+.sbtn{flex:1;padding:8px 4px;font-size:11px;letter-spacing:.06em;font-weight:bold;background:#0a1424;border:1px solid var(--line);color:var(--txt);cursor:pointer;font-family:inherit;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);transition:.2s}
+.sbtn:hover{color:var(--acc2);border-color:var(--acc)}
+.sbtn.danger{color:var(--loss);border-color:rgba(224,101,42,.4)}
+.sbtn.armed{background:rgba(224,101,42,.2);color:#ffb08c}
+#nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(6,10,18,.97);border-top:1px solid var(--line);z-index:60}
+.navbtn{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;font-family:inherit;font-size:10px;letter-spacing:.04em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.2s}
+.navbtn svg{width:20px;height:20px;fill:currentColor}
+.navbtn.active{color:var(--acc2);box-shadow:inset 0 3px 0 -1px var(--acc)}
+.modal{position:fixed;inset:0;background:rgba(3,6,12,.72);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.hidden{display:none!important}
+.sheet{width:100%;max-width:360px;background:linear-gradient(135deg,#0e1626,#132038);border:1px solid var(--line);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);padding:18px}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sheet-head .l1{font-size:15px}
+.sheet-head .l2{font-size:11px}
+.xbtn{margin-left:auto;background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:4px 8px;line-height:1}
+.xbtn:hover{color:var(--acc2)}
+.tlogo{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;color:#04121c;flex:none}
+.tstat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.tstat{background:#0a1424;border:1px solid var(--line);text-align:center;padding:9px 4px}
+.tstat b{display:block;font-size:18px;color:var(--acc2);font-variant-numeric:tabular-nums}
+.tstat span{font-size:9px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.tm-match{font-size:13px;padding:9px 0;border-bottom:1px solid rgba(64,170,220,.1);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tm-match:last-child{border-bottom:0}
+#pinInput{letter-spacing:.4em;text-align:center;font-size:20px}
+.pin-err{color:var(--loss);font-size:12px;min-height:17px;margin:7px 0 9px}
+.empty-note{color:var(--mut);font-size:13px;line-height:1.55}
+.news{padding:9px 0;border-bottom:1px solid rgba(64,170,220,.1)}
+.news:last-child{border-bottom:0}
+.news b{display:block;font-size:13px;margin-bottom:2px}
+.news span{font-size:12px;color:var(--mut);line-height:1.45}
+.mini{width:100%}
+.mini td,.mini th{padding:5px 4px;font-size:12px}
+#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(18px);background:var(--acc);color:#04121c;font-weight:bold;font-size:13px;padding:10px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:200;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--loss);color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" id="logoBtn" title="Школьная футбольная лига">
+    <div class="logo">7Л</div>
+    <div>
+      <div class="l1">ШКОЛЬНАЯ ФУТБОЛЬНАЯ ЛИГА</div>
+      <div class="l2">СЕЗОН 2026/27 • 8 КЛАССОВ • 2 КОНФЕРЕНЦИИ</div>
+    </div>
+  </div>
+  <div class="admchip" id="admBadge" hidden><span>АДМИН</span></div>
+</header>
+
+<main>
+  <section id="page-home" class="page active">
+    <div class="plate hero">
+      <div class="hero-tag"><span id="cdTag">БЛИЖАЙШИЙ МАТЧ</span></div>
+      <div class="next-teams" id="nextTeams">—</div>
+      <div class="next-meta" id="nextMeta"></div>
+      <div class="cd" id="countdown">
+        <div class="cd-cell"><div><div class="cd-num" id="cdD">0</div><div class="cd-lab">ДНЕЙ</div></div></div>
+        <div class="cd-cell"><div><div class="cd-num" id="cdH">0</div><div class="cd-lab">ЧАСОВ</div></div></div>
+        <div class="cd-cell"><div><div class="cd-num" id="cdM">0</div><div class="cd-lab">МИНУТ</div></div></div>
+        <div class="cd-cell"><div><div class="cd-num" id="cdS">0</div><div class="cd-lab">СЕКУНД</div></div></div>
+      </div>
+      <div class="next-meta" id="cdNote"></div>
+    </div>
+    <div class="plate">
+      <div class="ptitle">Конференции</div>
+      <table class="mini"><thead><tr><th style="text-align:left">ЗАПАД</th><th>И</th><th>О</th><th style="text-align:left;padding-left:14px">ВОСТОК</th><th>И</th><th>О</th></tr></thead><tbody id="miniBody"></tbody></table>
+    </div>
+    <div class="plate">
+      <div class="ptitle">Новости лиги</div>
+      <div class="news"><b>Жеребьёвка первого круга завершена</b><span>Календарь составлен: команды сыграют по круговой системе внутри своих конференций.</span></div>
+      <div class="news"><b>Школьное поле закреплено за лигой</b><span>Матчи Западной конференции стартуют в 11:00, Восточной — сразу следом, в 12:30.</span></div>
+      <div class="news"><b>Расписание может обновляться</b><span>Следите за разделом «Матчи» — администратор лиги вносит изменения в любой момент.</span></div>
+    </div>
+  </section>
+
+  <section id="page-matches" class="page">
+    <div class="filters">
+      <button class="fbtn active" data-conf="all">ВСЕ</button>
+      <button class="fbtn" data-conf="west">ЗАПАД</button>
+      <button class="fbtn" data-conf="east">ВОСТОК</button>
+    </div>
+    <div id="matchList"></div>
+  </section>
+
+  <section id="page-table" class="page">
+    <div class="filters">
+      <button class="fbtn active" data-conf="west">ЗАПАД</button>
+      <button class="fbtn" data-conf="east">ВОСТОК</button>
+    </div>
+    <div class="plate" style="padding:8px 10px">
+      <div class="tblwrap"><table id="standTable"><thead><tr><th style="text-align:left">КЛАСС</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>ЗМ</th><th>ПМ</th><th>РМ</th><th>О</th></tr></thead><tbody id="standBody"></tbody></table></div>
+    </div>
+    <p class="hint">Нажмите на строку, чтобы открыть профиль класса.</p>
+  </section>
+
+  <section id="page-stats" class="page">
+    <div class="plate" style="padding:8px 10px">
+      <div class="ptitle" style="padding:6px 0 10px 11px">Командная статистика</div>
+      <div class="tblwrap"><table id="statsTable"><thead><tr><th style="text-align:left">КЛАСС</th><th>И</th><th>ЗМ</th><th>ПМ</th><th>РМ</th><th>О</th></tr></thead><tbody id="statsBody"></tbody></table></div>
+    </div>
+    <div class="plate">
+      <div class="ptitle">Лучшие бомбардиры</div>
+      <div class="empty-note">Список бомбардиров появится после первых туров. Администратор вносит забитые мячи в разделе «Админ» — счёт каждого матча идёт в общую статистику.</div>
+    </div>
+  </section>
+
+  <section id="page-admin" class="page">
+    <div class="plate">
+      <div class="ptitle">Режим администратора</div>
+      <div class="adm-note">Вы вошли как администратор. Изменения сохраняются в этом браузере и видны всем, кто открывает приложение на этом устройстве. Чтобы войти снова после перезагрузки страницы — нажмите 5 раз на эмблему лиги в шапке.</div>
+      <button id="btnLogout" class="btn2">Выйти из режима администратора</button>
+    </div>
+    <div class="plate">
+      <div class="ptitle" id="formTitle">Добавить матч</div>
+      <div class="form-row"><label>Хозяева</label><select id="fHome"></select></div>
+      <div class="form-row"><label>Гости</label><select id="fAway"></select></div>
+      <div class="form-row two">
+        <div><label>Дата</label><input type="date" id="fDate"></div>
+        <div><label>Время</label><input type="time" id="fTime" value="11:00"></div>
+      </div>
+      <button id="fSubmit" class="btn">Добавить матч</button>
+      <div class="gap"></div>
+      <button id="fCancel" class="btn2 hidden">Отменить редактирование</button>
+    </div>
+    <div class="plate">
+      <div class="ptitle">Все матчи</div>
+      <div id="adminList"></div>
+    </div>
+    <div class="plate">
+      <div class="ptitle">Трансляция</div>
+      <div class="adm-note">Прямая трансляция на другие устройства пока недоступна — функция ещё в разработке. Следите за обновлениями.</div>
+    </div>
+    <div class="plate">
+      <div class="ptitle">Сброс данных</div>
+      <div class="adm-note">Кнопки срабатывают со второго нажатия — чтобы случайно ничего не стереть.</div>
+      <button id="btnClearScores" class="btn2 danger" style="margin-bottom:8px">Очистить все результаты</button>
+      <button id="btnResetAll" class="btn2 danger">Вернуть стандартное расписание</button>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button class="navbtn active" data-tab="home">
+    <svg viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/></svg>
+    <span>Главная</span>
+  </button>
+  <button class="navbtn" data-tab="matches">
+    <svg viewBox="0 0 24 24"><path d="M7 2v2H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3V2h-2v2H9V2H7zM4 8h16v11H4V8z"/></svg>
+    <span>Матчи</span>
+  </button>
+  <button class="navbtn" data-tab="table">
+    <svg viewBox="0 0 24 24"><path d="M6 2h12v3a6 6 0 0 1-4 5.66V13h3v3h-4v4h4v2H7v-2h4v-4H7v-3h3v-2.34A6 6 0 0 1 6 5V2zm2 2v1a4 4 0 0 0 3 3.87V4H8zm8 0h-3v4.87A4 4 0 0 0 16 5V4z"/></svg>
+    <span>Таблица</span>
+  </button>
+  <button class="navbtn" data-tab="stats">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10h4v10H4zm6 0V4h4v16h-4zm6 0v-7h4v7h-4z"/></svg>
+    <span>Статистика</span>
+  </button>
+  <button class="navbtn" data-tab="admin" id="navAdmin" hidden>
+    <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v3h6V7a3 3 0 0 0-3-3z"/></svg>
+    <span>Админ</span>
+  </button>
+</nav>
+
+<div id="teamModal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="tlogo" id="tmLogo">7А</div>
+      <div><div class="l1" id="tmName">Класс 7А</div><div class="l2" id="tmConf"></div></div>
+      <button class="xbtn" id="tmClose">✕</button>
+    </div>
+    <div class="tstat-grid" id="tmStats"></div>
+    <div class="ptitle" style="margin-top:4px">Календарь</div>
+    <div id="tmMatches"></div>
+  </div>
+</div>
+
+<div id="pinModal" class="modal hidden">
+  <div class="sheet">
+    <div class="l1" id="pinTitle" style="font-size:15px;margin-bottom:10px">Введите PIN-код</div>
+    <div class="l2" id="pinSub" style="font-size:11px;color:var(--mut);margin-bottom:10px">Вход только для администратора лиги</div>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    <div class="pin-err" id="pinErr"></div>
+    <button id="pinOk" class="btn">Войти</button>
+    <div class="gap"></div>
+    <button id="pinForgot" class="btn2">Забыли код? Сбросить PIN</button>
+    <div class="gap"></div>
+    <button id="pinCancel" class="btn2">Отмена</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var STORE_KEY='school_football_league_v1';
+var PIN_KEY='school_football_pin_v1';
+var TEAMS={
+ '7А':{conf:'west',color:'#2AA8E0'},
+ '7Б':{conf:'west',color:'#E0652A'},
+ '7В':{conf:'west',color:'#3FB95A'},
+ '7Г':{conf:'west',color:'#E8A83E'},
+ '7Д':{conf:'east',color:'#9B6BE0'},
+ '7Е':{conf:'east',color:'#E0418A'},
+ '7Ж':{conf:'east',color:'#26BFA6'},
+ '7З':{conf:'east',color:'#C9B03F'}
+};
+var DEFAULT_MATCHES=[
+ {id:'d1', date:'2027-01-09', time:'11:00', home:'7А', away:'7Б', hs:null, as:null},
+ {id:'d2', date:'2027-01-09', time:'12:30', home:'7В', away:'7Г', hs:null, as:null},
+ {id:'d3', date:'2027-01-09', time:'11:00', home:'7Д', away:'7Е', hs:null, as:null},
+ {id:'d4', date:'2027-01-09', time:'12:30', home:'7Ж', away:'7З', hs:null, as:null},
+ {id:'d5', date:'2027-01-10', time:'11:00', home:'7А', away:'7В', hs:null, as:null},
+ {id:'d6', date:'2027-01-10', time:'12:30', home:'7Б', away:'7Г', hs:null, as:null},
+ {id:'d7', date:'2027-01-10', time:'11:00', home:'7Д', away:'7Ж', hs:null, as:null},
+ {id:'d8', date:'2027-01-10', time:'12:30', home:'7Е', away:'7З', hs:null, as:null},
+ {id:'d9', date:'2027-01-16', time:'11:00', home:'7А', away:'7Г', hs:null, as:null},
+ {id:'d10',date:'2027-01-16', time:'12:30', home:'7Б', away:'7В', hs:null, as:null},
+ {id:'d11',date:'2027-01-16', time:'11:00', home:'7Д', away:'7З', hs:null, as:null},
+ {id:'d12',date:'2027-01-16', time:'12:30', home:'7Е', away:'7Ж', hs:null, as:null}
+];
+var MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var WDN=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+var CONF_NAMES={west:'Западная конференция',east:'Восточная конференция'};
+var matchFilter='all', tableConf='west', isAdmin=false, editingId=null;
+var pinMode='enter', pinArmed=false;
+
+function $id(x){return document.getElementById(x);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function getPin(){try{return localStorage.getItem(PIN_KEY);}catch(e){return null;}}
+function setPin(v){try{localStorage.setItem(PIN_KEY,v);}catch(e){}}
+function delPin(){try{localStorage.removeItem(PIN_KEY);}catch(e){}}
+
+function load(){
+  try{
+    var s=localStorage.getItem(STORE_KEY);
+    if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.matches))return d;}
+  }catch(e){}
+  return {matches:JSON.parse(JSON.stringify(DEFAULT_MATCHES))};
+}
+var state=load();
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+
+function koDate(m){var p=m.date.split('-').map(Number);var t=(m.time||'00:00').split(':').map(Number);return new Date(p[0],p[1]-1,p[2],t[0]||0,t[1]||0);}
+function fmtDate(ds){var p=ds.split('-').map(Number);var d=new Date(p[0],p[1]-1,p[2]);return p[2]+' '+MONTHS[p[1]-1]+', '+WDN[d.getDay()];}
+function confOf(t){return TEAMS[t]?TEAMS[t].conf:'west';}
+function sortedMatches(){return state.matches.slice().sort(function(a,b){return a.date.localeCompare(b.date)||a.time.localeCompare(b.time);});}
+function matchStatus(m){if(m.paused)return{cls:'future',txt:'НЕ НАЧАЛСЯ'};if(m.live)return{cls:'live',txt:'В ИГРЕ'};if(m.hs!=null&&m.as!=null)return{cls:'up',txt:'ЗАВЕРШЁН'};if(koDate(m).getTime()<=Date.now())return{cls:'live',txt:'В ИГРЕ'};return{cls:'future',txt:'НЕ НАЧАЛСЯ'};}
+
+function standings(conf){
+  var stats={};
+  Object.keys(TEAMS).forEach(function(t){
+    stats[t]={t:t,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,diff:0};
+  });
+  state.matches.forEach(function(m){
+    if(m.hs==null||m.as==null||m.live||m.paused)return;
+    var h=stats[m.home],a=stats[m.away];
+    if(!h||!a)return;
+    h.p++;a.p++;
+    h.gf+=m.hs;h.ga+=m.as;a.gf+=m.as;a.ga+=m.hs;
+    if(m.hs>m.as){h.w++;a.l++;h.pts+=3;}
+    else if(m.hs<m.as){a.w++;h.l++;a.pts+=3;}
+    else{h.d++;a.d++;h.pts++;a.pts++;}
+  });
+  var rows=Object.keys(TEAMS).filter(function(t){return TEAMS[t].conf===conf;}).map(function(t){return stats[t];});
+  rows.forEach(function(r){r.diff=r.gf-r.ga;});
+  rows.sort(function(x,y){return y.pts-x.pts||y.diff-x.diff||y.gf-x.gf||x.t.localeCompare(y.t);});
+  return rows;
+}
+
+function nextMatch(){
+  var now=Date.now();
+  var list=sortedMatches();
+  for(var i=0;i<list.length;i++){var m=list[i];if(m.hs==null&&m.as==null&&!m.live&&!m.paused&&koDate(m).getTime()>now)return m;}
+  return null;
+}
+
+function dot(t){return '<span class="tdot" style="background:'+TEAMS[t].color+'">'+esc(t.replace('7',''))+'</span>';}
+
+var LEAGUE_START=new Date(2026,11,28,8,0,0);
+function tick(){
+  var cd=$id('countdown'), note=$id('cdNote'), tag=$id('cdTag');
+  var now=Date.now();
+  if(now<LEAGUE_START.getTime()){
+    tag.textContent='НАЧАЛО ЛИГИ';
+    cd.style.display='';
+    note.textContent='';
+    $id('nextTeams').textContent='СТАРТ СЕЗОНА';
+    $id('nextMeta').textContent='28 декабря, 08:00';
+    var diff=LEAGUE_START.getTime()-now;
+    var d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),mi=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
+    $id('cdD').textContent=d;$id('cdH').textContent=h;$id('cdM').textContent=mi;$id('cdS').textContent=s;
+    return;
+  }
+  tag.textContent='БЛИЖАЙШИЙ МАТЧ';
+  var nm=nextMatch();
+  if(!nm){
+    cd.style.display='none';
+    var unplayed=state.matches.filter(function(m){return m.hs==null&&m.as==null;});
+    note.textContent=unplayed.length?'Ближайших матчей больше нет — не забудьте внести результаты в разделе «Админ».':'Матчи ещё не запланированы. Администратор может добавить их в разделе «Админ».';
+    $id('nextTeams').textContent='—';
+    $id('nextMeta').textContent='';
+    return;
+  }
+  cd.style.display='';
+  note.textContent='';
+  $id('nextTeams').textContent=nm.home+' — '+nm.away;
+  $id('nextMeta').textContent=fmtDate(nm.date)+' • '+nm.time;
+  var diff=koDate(nm).getTime()-Date.now();
+  if(diff<0)diff=0;
+  var d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),mi=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
+  $id('cdD').textContent=d;$id('cdH').textContent=h;$id('cdM').textContent=mi;$id('cdS').textContent=s;
+}
+
+function renderMini(){
+  var w=standings('west'),e=standings('east'),html='';
+  for(var i=0;i<Math.max(w.length,e.length);i++){
+    html+='<tr>';
+    if(w[i])html+='<td class="tleft" data-team="'+w[i].t+'">'+(i+1)+'. '+dot(w[i].t)+w[i].t+'</td><td>'+w[i].p+'</td><td class="pts">'+w[i].pts+'</td>';
+    else html+='<td></td><td></td><td></td>';
+    if(e[i])html+='<td class="tleft" style="padding-left:14px" data-team="'+e[i].t+'">'+(i+1)+'. '+dot(e[i].t)+e[i].t+'</td><td>'+e[i].p+'</td><td class="pts">'+e[i].pts+'</td>';
+    else html+='<td></td><td></td><td></td>';
+    html+='</tr>';
+  }
+  $id('miniBody').innerHTML=html;
+}
+
+function renderMatches(){
+  var list=sortedMatches().filter(function(m){return matchFilter==='all'||confOf(m.home)===matchFilter;});
+  var html='',lastDate='';
+  if(!list.length){$id('matchList').innerHTML='<div class="plate"><div class="empty-note">Матчей нет. Администратор может добавить их в разделе «Админ».</div></div>';return;}
+  list.forEach(function(m){
+    if(m.date!==lastDate){if(lastDate)html+='</div>';html+='<div class="dhead">'+fmtDate(m.date)+'</div><div>';lastDate=m.date;}
+    var st=matchStatus(m);
+    var sc=(m.hs!=null&&m.as!=null)?('<div class="score"><span>'+m.hs+' : '+m.as+'</span></div>'):('<div class="score"><span>0 : 0</span></div>');
+    html+='<div class="mrow"><div class="mtime">'+esc(m.time)+'</div><div class="mteams"><div class="mline"><span>'+dot(m.home)+esc(m.home)+'</span><span>'+esc(m.away)+dot(m.away)+'</span></div><div class="mside">'+CONF_NAMES[confOf(m.home)]+'</div></div>'+sc+'<div class="chip '+st.cls+'"><span>'+st.txt+'</span></div></div>';
+  });
+  html+='</div>';
+  $id('matchList').innerHTML=html;
+}
+
+function renderStand(){
+  var rows=standings(tableConf),html='';
+  rows.forEach(function(r,i){
+    html+='<tr data-team="'+r.t+'"><td class="tleft">'+(i+1)+'. '+dot(r.t)+r.t+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td>'+(r.diff>0?'+':'')+r.diff+'</td><td class="pts">'+r.pts+'</td></tr>';
+  });
+  $id('standBody').innerHTML=html;
+}
+
+function renderStats(){
+  var rows=standings(tableConf),html='';
+  rows.forEach(function(r){
+    html+='<tr data-team="'+r.t+'"><td class="tleft">'+dot(r.t)+r.t+'</td><td>'+r.p+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td>'+(r.diff>0?'+':'')+r.diff+'</td><td class="pts">'+r.pts+'</td></tr>';
+  });
+  $id('statsBody').innerHTML=html;
+}
+
+function fillSelects(){
+  var opts='';
+  Object.keys(TEAMS).forEach(function(t){opts+='<option value="'+t+'">'+t+'</option>';});
+  $id('fHome').innerHTML=opts;
+  $id('fAway').innerHTML=opts;
+}
+
+function renderAdminList(){
+  var list=sortedMatches(),html='';
+  if(!list.length){$id('adminList').innerHTML='<div class="empty-note">Матчей нет — добавьте первый матч через форму выше.</div>';return;}
+  list.forEach(function(m){
+    var st=matchStatus(m);
+    html+='<div class="amatch" data-id="'+m.id+'">'
+      +'<div class="am-info"><span class="am-date">'+fmtDate(m.date)+' • '+esc(m.time)+'</span>'
+      +'<div class="am-teams">'+esc(m.home)+' — '+esc(m.away)+' <span class="chip '+st.cls+'" style="font-size:9px;padding:2px 7px"><span>'+st.txt+'</span></span></div></div>'
+      +'<div class="sc-row"><span class="lbl">Счёт:</span><input type="number" min="0" class="sc-h" value="'+(m.hs==null?'':m.hs)+'"><span class="sc-colon">:</span><input type="number" min="0" class="sc-a" value="'+(m.as==null?'':m.as)+'"><button class="sbtn" data-act="score" data-id="'+m.id+'">Сохранить счёт</button></div>'
+      +(function(){var started=m.live||(koDate(m).getTime()<=Date.now()&&!m.paused),fin=(m.hs!=null&&m.as!=null)&&!m.live;var b='';if(!fin&&!started)b+='<button class="sbtn" style="background:#2ecc71;color:#06240f" data-act="start" data-id="'+m.id+'">Матч начался</button>';if(!fin&&started)b+='<button class="sbtn" style="background:#f1c40f;color:#1c1c1c" data-act="stop" data-id="'+m.id+'">Матч прерван</button>';if(started&&m.hs!=null&&m.as!=null)b+='<button class="sbtn" data-act="finish" data-id="'+m.id+'">Завершить матч</button>';b+='<button class="sbtn" data-act="edit" data-id="'+m.id+'">Изменить</button><button class="sbtn danger" data-act="del" data-id="'+m.id+'">Удалить</button>';return '<div class="am-actions">'+b+'</div>';})()
+      +'</div>';
+  });
+  $id('adminList').innerHTML=html;
+}
+
+function openTeam(t){
+  var rows=standings(confOf(t)),r=null;
+  rows.forEach(function(x){if(x.t===t)r=x;});
+  if(!r)return;
+  $id('tmLogo').textContent=t.replace('7','');
+  $id('tmLogo').style.background=TEAMS[t].color;
+  $id('tmName').textContent='Класс '+t;
+  $id('tmConf').textContent=CONF_NAMES[TEAMS[t].conf];
+  var st=''+
+    '<div class="tstat"><div><b>'+r.p+'</b><span>игр</span></div></div>'+
+    '<div class="tstat"><div><b>'+r.pts+'</b><span>очков</span></div></div>'+
+    '<div class="tstat"><div><b>'+r.w+'-'+r.d+'-'+r.l+'</b><span>В-Н-П</span></div></div>'+
+    '<div class="tstat"><div><b>'+(r.diff>0?'+':'')+r.diff+'</b><span>РМ</span></div></div>';
+  $id('tmStats').innerHTML=st;
+  var html='',list=sortedMatches().filter(function(m){return m.home===t||m.away===t;});
+  if(!list.length)html='<div class="empty-note">Матчей у этого класса пока нет.</div>';
+  list.forEach(function(m){
+    var res=(m.hs!=null&&m.as!=null)?(m.hs+' : '+m.as):'0 : 0';
+    html+='<div class="tm-match"><span>'+fmtDate(m.date)+', '+esc(m.time)+'<br>'+esc(m.home)+' — '+esc(m.away)+'</span><span class="score" style="min-width:52px"><span>'+res+'</span></span></div>';
+  });
+  $id('tmMatches').innerHTML=html;
+  $id('teamModal').classList.remove('hidden');
+}
+
+function toast(msg,isErr){
+  var t=$id('toast');
+  t.textContent=msg;
+  t.classList.toggle('err',!!isErr);
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(function(){t.classList.remove('show');},2200);
+}
+
+function renderAll(){
+  renderMini();renderMatches();renderStand();renderStats();fillSelects();renderAdminList();tick();
+}
+
+function showTab(name){
+  ['home','matches','table','stats','admin'].forEach(function(p){
+    $id('page-'+p).classList.toggle('active',p===name);
+  });
+  document.querySelectorAll('.navbtn').forEach(function(b){
+    b.classList.toggle('active',b.dataset.tab===name);
+  });
+  window.scrollTo(0,0);
+}
+
+/* навигация */
+document.querySelectorAll('.navbtn').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(b.dataset.tab==='admin'&&!isAdmin)return;
+    showTab(b.dataset.tab);
+  });
+});
+
+/* фильтры матчей */
+document.querySelectorAll('#page-matches .fbtn').forEach(function(b){
+  b.addEventListener('click',function(){
+    matchFilter=b.dataset.conf;
+    document.querySelectorAll('#page-matches .fbtn').forEach(function(x){x.classList.toggle('active',x===b);});
+    renderMatches();
+  });
+});
+
+/* конференции в таблице и статистике */
+document.querySelectorAll('#page-table .fbtn').forEach(function(b){
+  b.addEventListener('click',function(){
+    tableConf=b.dataset.conf;
+    document.querySelectorAll('#page-table .fbtn').forEach(function(x){x.classList.toggle('active',x===b);});
+    renderStand();renderStats();
+  });
+});
+
+/* профиль класса */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-team]');
+  if(el&&TEAMS[el.getAttribute('data-team')])openTeam(el.getAttribute('data-team'));
+});
+$id('tmClose').addEventListener('click',function(){$id('teamModal').classList.add('hidden');});
+$id('teamModal').addEventListener('click',function(e){if(e.target===$id('teamModal'))$id('teamModal').classList.add('hidden');});
+
+/* доступ администратора: 5 нажатий на эмблему */
+var tapCount=0,tapTimer=null;
+$id('logoBtn').addEventListener('click',function(){
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer=setTimeout(function(){tapCount=0;},1600);
+  if(tapCount>=5){tapCount=0;openPin();}
+});
+
+function openPin(){
+  pinArmed=false;
+  $id('pinForgot').classList.toggle('hidden',false);
+  $id('pinErr').textContent='';
+  $id('pinInput').value='';
+  if(getPin()){pinMode='enter';$id('pinTitle').textContent='Введите PIN-код';$id('pinOk').textContent='Войти';$id('pinSub').textContent='Вход только для администратора лиги';}
+  else{pinMode='create';$id('pinTitle').textContent='Придумайте PIN-код';$id('pinOk').textContent='Создать код';$id('pinSub').textContent='Придумайте код из 4 цифр — он станет вашим входом в раздел «Админ»';}
+  $id('pinModal').classList.remove('hidden');
+  setTimeout(function(){$id('pinInput').focus();},50);
+}
+function closePin(){$id('pinModal').classList.add('hidden');}
+function pinErr(msg){$id('pinErr').textContent=msg;}
+
+function tryPin(){
+  var v=$id('pinInput').value.trim();
+  if(pinMode==='create'){
+    if(!/^\d{4}$/.test(v)){pinErr('Код должен состоять ровно из 4 цифр');return;}
+    setPin(v);isAdmin=true;closePin();enterAdmin();toast('PIN-код создан — добро пожаловать!');
+  }else{
+    if(v===getPin()){isAdmin=true;closePin();enterAdmin();toast('Вы вошли как администратор');}
+    else{pinErr('Неверный код');$id('pinInput').value='';}
+  }
+}
+$id('pinOk').addEventListener('click',tryPin);
+$id('pinInput').addEventListener('keydown',function(e){if(e.key==='Enter')tryPin();});
+$id('pinCancel').addEventListener('click',closePin);
+$id('pinForgot').addEventListener('click',function(){
+  if(pinMode!=='enter')return;
+  if(!pinArmed){pinArmed=true;pinErr('Нажмите ещё раз, чтобы сбросить PIN-код');$id('pinForgot').textContent='Подтвердить сброс PIN';return;}
+  delPin();pinMode='create';pinArmed=false;
+  $id('pinTitle').textContent='Придумайте PIN-код';
+  $id('pinOk').textContent='Создать код';
+  $id('pinSub').textContent='Придумайте код из 4 цифр — он станет вашим входом в раздел «Админ»';
+  pinErr('Старый код сброшен — придумайте новый');
+  $id('pinForgot').textContent='Забыли код? Сбросить PIN';
+  $id('pinInput').value='';
+});
+
+function enterAdmin(){
+  isAdmin=true;
+  $id('navAdmin').hidden=false;
+  $id('admBadge').hidden=false;
+  showTab('admin');
+}
+$id('btnLogout').addEventListener('click',function(){
+  isAdmin=false;
+  $id('navAdmin').hidden=true;
+  $id('admBadge').hidden=true;
+  showTab('home');
+  toast('Вы вышли из режима администратора');
+});
+
+/* форма матча */
+function exitEdit(){
+  editingId=null;
+  $id('fSubmit').textContent='Добавить матч';
+  $id('fCancel').classList.add('hidden');
+  $id('formTitle').textContent='Добавить матч';
+  $id('fDate').value='';$id('fTime').value='11:00';
+}
+$id('fSubmit').addEventListener('click',function(){
+  var home=$id('fHome').value,away=$id('fAway').value,date=$id('fDate').value,time=$id('fTime').value;
+  if(home===away){toast('Команда не может играть сама с собой',true);return;}
+  if(!date||!time){toast('Укажите дату и время матча',true);return;}
+  if(editingId){
+    var m=state.matches.find(function(x){return x.id===editingId;});
+    if(m){m.home=home;m.away=away;m.date=date;m.time=time;toast('Матч обновлён');}
+    exitEdit();
+  }else{
+    state.matches.push({id:'m'+Date.now(),date:date,time:time,home:home,away:away,hs:null,as:null});
+    toast('Матч добавлен в расписание');
+  }
+  save();renderAll();
+});
+$id('fCancel').addEventListener('click',exitEdit);
+
+/* список матчей в админке */
+$id('adminList').addEventListener('click',function(e){
+  var b=e.target.closest('button');
+  if(!b)return;
+  var id=b.getAttribute('data-id'),act=b.getAttribute('data-act');
+  var m=state.matches.find(function(x){return x.id===id;});
+  if(!m)return;
+  var item=b.closest('.amatch');
+  if(act==='score'){
+    var h=item.querySelector('.sc-h').value,a=item.querySelector('.sc-a').value;
+    m.hs=h===''?null:Math.max(0,parseInt(h,10)||0);
+    m.as=a===''?null:Math.max(0,parseInt(a,10)||0);
+    save();renderAll();
+    toast(m.live?'Счёт обновлён — матч продолжается':'Результат сохранён, таблица обновлена');
+  }else if(act==='start'){
+    m.live=true;m.paused=false;save();renderAll();toast('Матч начался — статус «В ИГРЕ»');
+  }else if(act==='stop'){
+    m.live=false;m.paused=true;save();renderAll();toast('Матч возвращён в расписание');
+  }else if(act==='finish'){
+    if(m.hs==null||m.as==null){toast('Сначала сохраните счёт',true);return;}
+    m.live=false;m.paused=false;save();renderAll();toast('Матч завершён, таблица обновлена');
+  }else if(act==='edit'){
+    editingId=id;
+    $id('fHome').value=m.home;$id('fAway').value=m.away;$id('fDate').value=m.date;$id('fTime').value=m.time;
+    $id('fSubmit').textContent='Сохранить изменения';
+    $id('fCancel').classList.remove('hidden');
+    $id('formTitle').textContent='Редактирование матча';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }else if(act==='del'){
+    if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Точно удалить?';setTimeout(function(){b.classList.remove('armed');b.textContent='Удалить';},2500);return;}
+    state.matches=state.matches.filter(function(x){return x.id!==id;});
+    save();renderAll();toast('Матч удалён');
+  }
+});
+
+/* сбросы */
+$id('btnClearScores').addEventListener('click',function(){
+  var b=$id('btnClearScores');
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Точно очистить все результаты?';setTimeout(function(){b.classList.remove('armed');b.textContent='Очистить все результаты';},2500);return;}
+  b.classList.remove('armed');b.textContent='Очистить все результаты';
+  state.matches.forEach(function(m){m.hs=null;m.as=null;m.live=false;m.paused=false;});
+  save();renderAll();toast('Все результаты очищены');
+});
+$id('btnResetAll').addEventListener('click',function(){
+  var b=$id('btnResetAll');
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Точно вернуть стандартное расписание?';setTimeout(function(){b.classList.remove('armed');b.textContent='Вернуть стандартное расписание';},2500);return;}
+  b.classList.remove('armed');b.textContent='Вернуть стандартное расписание';
+  state.matches=JSON.parse(JSON.stringify(DEFAULT_MATCHES));
+  save();renderAll();toast('Стандартное расписание восстановлено');
+});
+
+renderAll();
+setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
