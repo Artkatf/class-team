@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Школьная футбольная лига · 7 классы</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{color:#eaf2f8;font-family:'PT Sans',Arial,sans-serif;min-height:100vh;padding-bottom:80px;background:#0a101c}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(900px 520px at 50% -10%,#16283f 0%,#0a101c 60%);z-index:-1}
+.top{position:sticky;top:0;z-index:20;background:rgba(12,20,36,.96);border-bottom:1px solid rgba(42,168,224,.28);padding:10px 14px}
+.brand{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:11px}
+.emblem{width:44px;height:44px;border-radius:50%;border:2px solid #2AA8E0;background:radial-gradient(circle at 30% 25%,#1d4e75,#0e2036);color:#fff;font-weight:800;font-size:15px;font-family:inherit;flex:none;cursor:pointer;user-select:none;box-shadow:0 0 12px rgba(42,168,224,.35)}
+.brand-name{font-weight:800;font-size:15px;letter-spacing:.08em}
+.brand-sub{font-size:10px;color:#8ca3bc;letter-spacing:.22em;margin-top:2px}
+.admin-badge{display:none;margin-left:auto;background:#F1C40F;color:#111;font-size:10px;font-weight:800;padding:4px 12px;transform:skewX(-10deg);letter-spacing:.12em}
+.admin-badge span{display:inline-block;transform:skewX(10deg)}
+body.is-admin .admin-badge{display:inline-block}
+main{max-width:720px;margin:0 auto;padding:16px 14px 24px}
+.page{display:none}
+.page.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.sec{font-size:13px;letter-spacing:.16em;color:#8ca3bc;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h2.sec::before{content:"";width:16px;height:3px;background:#2AA8E0;transform:skewX(-20deg);flex:none}
+.card{background:#101a2c;border:1px solid rgba(42,168,224,.14);margin-bottom:12px}
+.cut{clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),0 100%)}
+.mcard{background:#101a2c;border:1px solid rgba(42,168,224,.14);margin-bottom:12px;overflow:hidden}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(42,168,224,.18),rgba(42,168,224,0));padding:8px 12px;font-size:10px;letter-spacing:.12em;color:#9fb4cc;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.mrow{display:flex;align-items:center;gap:8px;padding:12px 10px}
+.mside{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.mside.right{justify-content:flex-end}
+.mteam{min-width:0}
+.mteam .nm{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mteam .rl{font-size:10px;color:#8ca3bc;letter-spacing:.08em}
+.mteam.right{text-align:right}
+.mscore{font-weight:800;font-size:22px;letter-spacing:.05em;color:#fff;min-width:62px;text-align:center;background:#0b1322;border:1px solid rgba(42,168,224,.3);padding:8px 10px;transform:skewX(-8deg);flex:none}
+.mscore span{display:inline-block;transform:skewX(8deg)}
+.em{width:36px;height:36px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;border:2px solid rgba(255,255,255,.25);box-shadow:0 0 8px rgba(0,0,0,.4)}
+.badge{font-size:10px;font-weight:800;letter-spacing:.1em;padding:3px 10px;transform:skewX(-10deg);display:inline-block;white-space:nowrap}
+.badge span{display:inline-block;transform:skewX(10deg)}
+.b-sched{background:#22314a;color:#9fb4cc}
+.b-live{background:#F1C40F;color:#111}
+.b-fin{background:#2ECC71;color:#08210f}
+.btn{border:none;background:#2AA8E0;color:#04202f;font-weight:800;font-family:inherit;font-size:12px;letter-spacing:.06em;padding:9px 14px;transform:skewX(-8deg);cursor:pointer;transition:filter .15s}
+.btn>span{display:inline-block;transform:skewX(8deg)}
+.btn:hover{filter:brightness(1.15)}
+.btn.green{background:#2ECC71}
+.btn.yellow{background:#F1C40F}
+.btn.red{background:#E74C3C;color:#fff}
+.btn.ghost{background:transparent;border:1px solid rgba(42,168,224,.55);color:#cfe6f5}
+.btn.sm{padding:6px 10px;font-size:11px}
+.chips{display:flex;gap:8px;margin-bottom:14px}
+.chip{flex:1;background:none;border:1px solid rgba(42,168,224,.4);color:#8ca3bc;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.08em;padding:9px 4px;cursor:pointer;transform:skewX(-8deg);transition:all .15s}
+.chip span{display:inline-block;transform:skewX(8deg)}
+.chip.active{background:#2AA8E0;color:#04202f;border-color:#2AA8E0}
+input,select{background:#0b1322;border:1px solid rgba(42,168,224,.35);color:#eaf2f8;font-family:inherit;font-size:14px;padding:8px 10px;outline:none;border-radius:0}
+input:focus,select:focus{border-color:#2AA8E0}
+input.sc{width:54px;text-align:center;font-weight:800;color:#2AA8E0}
+.tblwrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10px;letter-spacing:.12em;color:#8ca3bc;text-align:center;padding:9px 5px;border-bottom:2px solid #2AA8E0}
+.tbl th.tl{text-align:left}
+.tbl td{padding:9px 5px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}
+.tbl td.tl{text-align:left}
+.tbl tr.link{cursor:pointer;transition:background .15s}
+.tbl tr.link:hover{background:rgba(42,168,224,.09)}
+.tbl .pts{color:#2AA8E0;font-weight:800}
+.tbl .pos{color:#8ca3bc;font-weight:700}
+.hero{background:linear-gradient(135deg,#10233c 0%,#0c1526 65%);border:1px solid rgba(42,168,224,.3);padding:20px 16px 24px;margin-bottom:6px;clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),0 100%)}
+.hero-tag{display:inline-block;background:#F1C40F;color:#111;font-weight:800;font-size:11px;letter-spacing:.16em;padding:4px 16px;transform:skewX(-10deg);margin-bottom:14px}
+.hero-tag span{display:inline-block;transform:skewX(10deg)}
+.cd-grid{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cd-cell{background:#0b1322;border:1px solid rgba(42,168,224,.35);min-width:72px;padding:12px 4px;text-align:center;transform:skewX(-6deg)}
+.cd-cell>div{transform:skewX(6deg)}
+.cd-num{font-size:32px;font-weight:800;color:#2AA8E0;line-height:1;font-variant-numeric:tabular-nums}
+.cd-lab{font-size:9px;letter-spacing:.18em;color:#8ca3bc;margin-top:6px}
+.hero-sub{text-align:center;font-size:11px;letter-spacing:.14em;color:#8ca3bc;margin-top:14px}
+.news{background:#101a2c;border-left:3px solid #2AA8E0;padding:10px 12px;margin-bottom:8px}
+.news .nd{font-size:10px;color:#5c7996;letter-spacing:.12em}
+.news b{font-size:13px;display:block;margin-top:2px}
+.news p{font-size:12px;color:#8ca3bc;margin-top:3px}
+.empty{padding:20px 14px;text-align:center;color:#8ca3bc;font-size:13px}
+.hint{font-size:11px;color:#5c7996;margin-top:10px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:rgba(10,16,28,.97);border-top:1px solid rgba(42,168,224,.3)}
+.nav-item{flex:1;background:none;border:none;color:#8ca3bc;font-family:inherit;font-size:9px;font-weight:800;letter-spacing:.06em;padding:9px 2px 11px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border-top:2px solid transparent}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:#2AA8E0;border-top-color:#2AA8E0}
+.nav-admin{display:none}
+body.is-admin .nav-admin{display:flex}
+.overlay{position:fixed;inset:0;background:rgba(4,8,16,.82);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.overlay.show{display:flex}
+.modal{background:#101a2c;border:1px solid rgba(42,168,224,.45);padding:22px;max-width:320px;width:100%;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),0 100%)}
+.modal-title{font-weight:800;letter-spacing:.08em;margin-bottom:12px;font-size:14px}
+#pinInput{width:100%;font-size:22px;letter-spacing:.4em;text-align:center;margin-bottom:8px}
+.modal-msg{font-size:12px;color:#E74C3C;min-height:16px;margin-bottom:8px}
+.modal-btns{display:flex;gap:8px}
+.link-danger{background:none;border:none;color:#E74C3C;font-family:inherit;font-size:12px;margin-top:14px;cursor:pointer;text-decoration:underline}
+.formrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.formrow .fld{flex:1;min-width:118px}
+.formrow label{font-size:10px;color:#8ca3bc;display:block;margin-bottom:4px;letter-spacing:.1em}
+.admin-item{background:#101a2c;border:1px solid rgba(42,168,224,.14);padding:12px;margin-bottom:10px}
+.ai-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ai-teams{font-weight:800;font-size:14px}
+.ai-meta{font-size:11px;color:#8ca3bc;margin-top:2px}
+.ai-controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sc-wrap{display:flex;align-items:center;gap:6px}
+.sc-wrap b{color:#8ca3bc;font-size:14px}
+.danger{border:1px solid rgba(231,76,60,.45);padding:14px;margin-top:18px;background:rgba(231,76,60,.06)}
+.danger-t{font-weight:800;letter-spacing:.1em;color:#E74C3C;font-size:12px;margin-bottom:10px}
+.pf-head{display:flex;align-items:center;gap:14px;background:#101a2c;border:1px solid rgba(42,168,224,.22);padding:16px;margin-bottom:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),0 100%)}
+.pf-em{width:64px;height:64px;font-size:24px}
+.pf-name{font-weight:800;font-size:20px}
+.pf-conf{font-size:11px;color:#8ca3bc;letter-spacing:.14em;margin-top:3px}
+.statrow{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.statbox{flex:1;min-width:64px;background:#0b1322;border:1px solid rgba(42,168,224,.28);padding:10px 4px;text-align:center;transform:skewX(-6deg)}
+.statbox>div{transform:skewX(6deg)}
+.statbox .v{font-size:20px;font-weight:800;color:#2AA8E0}
+.statbox .l{font-size:9px;letter-spacing:.14em;color:#8ca3bc;margin-top:4px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <button class="emblem" id="emblem" title="Логотип лиги">7Л</button>
+    <div>
+      <div class="brand-name">ШКОЛЬНАЯ ФУТБОЛЬНАЯ ЛИГА</div>
+      <div class="brand-sub">СЕЗОН 2026/27 · 7 КЛАССЫ</div>
+    </div>
+    <span class="admin-badge" id="adminBadge"><span>АДМИН</span></span>
+  </div>
+</header>
+
+<main>
+
+<section id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-tag" id="heroTag"><span>СЕЗОН ЕЩЁ НЕ НАЧАЛСЯ</span></div>
+    <div class="cd-grid" id="cdGrid">
+      <div class="cd-cell"><div><div class="cd-num" id="cdD">00</div><div class="cd-lab">ДНЕЙ</div></div></div>
+      <div class="cd-cell"><div><div class="cd-num" id="cdH">00</div><div class="cd-lab">ЧАСОВ</div></div></div>
+      <div class="cd-cell"><div><div class="cd-num" id="cdM">00</div><div class="cd-lab">МИНУТ</div></div></div>
+      <div class="cd-cell"><div><div class="cd-num" id="cdS">00</div><div class="cd-lab">СЕКУНД</div></div></div>
+    </div>
+    <div class="hero-sub" id="heroSub">ДО ПЕРВОГО МАТЧА СЕЗОНА</div>
+  </div>
+  <h2 class="sec">БЛИЖАЙШИЙ МАТЧ</h2>
+  <div id="nextMatch"></div>
+  <h2 class="sec">КОНФЕРЕНЦИЯ «ЗАПАД»</h2>
+  <div class="card" style="padding:4px 8px"><div class="tblwrap" id="miniWest"></div></div>
+  <h2 class="sec">КОНФЕРЕНЦИЯ «ВОСТОК»</h2>
+  <div class="card" style="padding:4px 8px"><div class="tblwrap" id="miniEast"></div></div>
+  <h2 class="sec">НОВОСТИ ЛИГИ</h2>
+  <div class="news"><div class="nd">26 ДЕКАБРЯ</div><b>Расписание января опубликовано</b><p>12 матчей в двух конференциях пройдут по выходным. Первая игра — 9 января.</p></div>
+  <div class="news"><div class="nd">24 ДЕКАБРЯ</div><b>Заявки классов утверждены</b><p>Все восемь классов допущены к сезону 2026/27.</p></div>
+  <div class="news"><div class="nd">20 ДЕКАБРЯ</div><b>Стадионы подтверждены</b><p>Матчи Западной конференции пройдут на школьном стадионе, Восточной — в спортзале.</p></div>
+</section>
+
+<section id="page-matches" class="page">
+  <h2 class="sec">КАЛЕНДАРЬ МАТЧЕЙ</h2>
+  <div class="chips" id="matchFilter">
+    <button class="chip active" data-f="all"><span>ВСЕ</span></button>
+    <button class="chip" data-f="west"><span>ЗАПАД</span></button>
+    <button class="chip" data-f="east"><span>ВОСТОК</span></button>
+  </div>
+  <div id="matchList"></div>
+</section>
+
+<section id="page-table" class="page">
+  <h2 class="sec">ТАБЛИЦА</h2>
+  <div class="chips" id="confTabs">
+    <button class="chip active" data-c="west"><span>ЗАПАД</span></button>
+    <button class="chip" data-c="east"><span>ВОСТОК</span></button>
+  </div>
+  <div class="card" style="padding:4px 8px"><div class="tblwrap" id="standTable"></div></div>
+  <p class="hint">Победа — 3 очка, ничья — 1. Нажмите на класс, чтобы открыть его профиль.</p>
+</section>
+
+<section id="page-stats" class="page">
+  <h2 class="sec">БОМБАРДИРЫ</h2>
+  <div class="card"><div class="empty">Статистика игроков появится после первых матчей сезона</div></div>
+  <h2 class="sec">ВРАТАРИ</h2>
+  <div class="card"><div class="empty">Статистика вратарей появится после первых матчей сезона</div></div>
+  <h2 class="sec">КОМАНДНАЯ СТАТИСТИКА · ЗАПАД</h2>
+  <div class="card" style="padding:4px 8px"><div class="tblwrap" id="statsWest"></div></div>
+  <h2 class="sec">КОМАНДНАЯ СТАТИСТИКА · ВОСТОК</h2>
+  <div class="card" style="padding:4px 8px"><div class="tblwrap" id="statsEast"></div></div>
+</section>
+
+<section id="page-profile" class="page">
+  <button class="btn ghost sm" id="backBtn" style="margin-bottom:14px"><span>← НАЗАД</span></button>
+  <div id="profileBody"></div>
+</section>
+
+<section id="page-admin" class="page">
+  <h2 class="sec">АДМИН-ПАНЕЛЬ</h2>
+  <div class="card" style="padding:14px">
+    <div style="font-size:12px;color:#8ca3bc;margin-bottom:12px">Вы вошли как администратор. Расписание и результаты меняете только вы.</div>
+    <button class="btn ghost sm" id="logoutBtn"><span>ВЫЙТИ</span></button>
+  </div>
+  <h2 class="sec">ДОБАВИТЬ МАТЧ</h2>
+  <div class="card" style="padding:14px">
+    <div class="formrow">
+      <div class="fld"><label>ХОЗЯЕВА</label><select id="addHome"></select></div>
+      <div class="fld"><label>ГОСТИ</label><select id="addAway"></select></div>
+    </div>
+    <div class="formrow">
+      <div class="fld"><label>ДАТА</label><input type="date" id="addDate" value="2027-01-30"></div>
+      <div class="fld"><label>ВРЕМЯ</label><input type="time" id="addTime" value="11:00"></div>
+    </div>
+    <div class="formrow"><button class="btn" id="addBtn"><span>ДОБАВИТЬ МАТЧ</span></button></div>
+    <div class="modal-msg" id="addMsg" style="color:#2ECC71;min-height:16px"></div>
+  </div>
+  <h2 class="sec">УПРАВЛЕНИЕ МАТЧАМИ</h2>
+  <div id="adminList"></div>
+  <div class="danger">
+    <div class="danger-t">ОПАСНАЯ ЗОНА</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn red sm" id="clearBtn"><span>ОЧИСТИТЬ РЕЗУЛЬТАТЫ</span></button>
+      <button class="btn red sm" id="resetBtn"><span>ВЕРНУТЬ СТАНДАРТНОЕ РАСПИСАНИЕ</span></button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottomnav">
+  <button class="nav-item active" data-page="home">
+    <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    ГЛАВНАЯ
+  </button>
+  <button class="nav-item" data-page="matches">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    МАТЧИ
+  </button>
+  <button class="nav-item" data-page="table">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M12 4v16"/></svg>
+    ТАБЛИЦА
+  </button>
+  <button class="nav-item" data-page="stats">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+    СТАТИСТИКА
+  </button>
+  <button class="nav-item nav-admin" id="navAdmin" data-page="admin">
+    <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    АДМИН
+  </button>
+</nav>
+
+<div class="overlay" id="pinOverlay">
+  <div class="modal">
+    <div class="modal-title" id="pinTitle">Придумайте PIN-код</div>
+    <input id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+    <div class="modal-msg" id="pinMsg"></div>
+    <div class="modal-btns">
+      <button class="btn" id="pinOk"><span>ОК</span></button>
+      <button class="btn ghost" id="pinCancel"><span>ОТМЕНА</span></button>
+    </div>
+    <button class="link-danger" id="pinReset">Сбросить PIN</button>
+  </div>
+</div>
+
+<script>
+const WEST=['7А','7Б','7В','7Г'];
+const EAST=['7Д','7Е','7Ж','7З'];
+const ALL=WEST.concat(EAST);
+const CONFS={west:WEST,east:EAST};
+const COLORS={'7А':'#2AA8E0','7Б':'#E85D4A','7В':'#37C871','7Г':'#F0C419','7Д':'#9B6BE0','7Е':'#F07A3A','7Ж':'#28C7B7','7З':'#E84A8A'};
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WDAY=['вс','пн','вт','ср','чт','пт','сб'];
+
+function defaults(){
+  const raw=[
+    ['7А','7Б','2027-01-09','11:00'],['7В','7Г','2027-01-09','12:30'],
+    ['7Д','7Е','2027-01-10','11:00'],['7Ж','7З','2027-01-10','12:30'],
+    ['7А','7В','2027-01-16','11:00'],['7Б','7Г','2027-01-16','12:30'],
+    ['7Д','7Ж','2027-01-17','11:00'],['7Е','7З','2027-01-17','12:30'],
+    ['7А','7Г','2027-01-23','11:00'],['7Б','7В','2027-01-23','12:30'],
+    ['7Д','7З','2027-01-24','11:00'],['7Е','7Ж','2027-01-24','12:30']
+  ];
+  return raw.map(function(m,i){return {id:i+1,home:m[0],away:m[1],date:m[2],time:m[3],status:'sched',hs:0,as:0};});
+}
+
+let state=null;
+try{ const raw=localStorage.getItem('sl7_state_v3'); if(raw) state=JSON.parse(raw); }catch(e){ state=null; }
+if(!state || !Array.isArray(state.matches) || !state.matches.length){ state={pin:null,nextId:13,matches:defaults()}; }
+state.matches.forEach(function(m){ if(m.hs==null)m.hs=0; if(m.as==null)m.as=0; if(m.status!=='live'&&m.status!=='fin')m.status='sched'; });
+if(!state.nextId) state.nextId=state.matches.reduce(function(a,m){return Math.max(a,m.id);},0)+1;
+
+function save(){ try{ localStorage.setItem('sl7_state_v3',JSON.stringify(state)); }catch(e){} }
+
+let isAdmin=false, currentPage='home', currentConf='west', currentFilter='all', currentProfile=null;
+let pinPhase=null, pinTemp='';
+function showPage(id){
+  currentPage=id;
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  const el=document.getElementById('page-'+id);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(function(b){b.classList.toggle('active',b.dataset.page===id);});
+  window.scrollTo(0,0);
+  if(id==='home')renderHome();
+  if(id==='matches')renderMatches();
+  if(id==='table')renderStandings();
+  if(id==='stats')renderStats();
+  if(id==='profile')renderProfile();
+  if(id==='admin')renderAdmin();
+}
+
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function byKickoff(a,b){ return (a.date+' '+a.time).localeCompare(b.date+' '+b.time); }
+function fmtDate(d){
+  const p=String(d).split('-');
+  if(p.length!==3) return esc(d);
+  const dt=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
+  if(isNaN(dt.getTime())) return esc(d);
+  return dt.getDate()+' '+MONTHS[dt.getMonth()]+', '+WDAY[dt.getDay()];
+}
+function badgeOf(m){
+  if(m.status==='live') return '<span class="badge b-live"><span>В ИГРЕ</span></span>';
+  if(m.status==='fin') return '<span class="badge b-fin"><span>ЗАВЕРШЁН</span></span>';
+  return '<span class="badge b-sched"><span>НЕ НАЧАЛСЯ</span></span>';
+}
+function emblem(c){
+  const col=COLORS[c]||'#2AA8E0';
+  return '<span class="em" style="background:linear-gradient(135deg,'+col+'cc,'+col+'55)">'+esc(c.replace('7',''))+'</span>';
+}
+function scoreTxt(m){ return (m.hs||0)+':'+(m.as||0); }
+function confName(m){ return CONFS.west.includes(m.home)?'ЗАПАД':'ВОСТОК'; }
+
+function matchCard(m){
+  return '<div class="mcard">'
+    +'<div class="mhead"><span>'+confName(m)+' · '+fmtDate(m.date).toUpperCase()+' · '+esc(m.time)+'</span>'+badgeOf(m)+'</div>'
+    +'<div class="mrow">'
+    +'<div class="mside">'+emblem(m.home)+'<div class="mteam"><div class="nm">'+esc(m.home)+'</div><div class="rl">ХОЗЯЕВА</div></div></div>'
+    +'<div class="mscore"><span>'+scoreTxt(m)+'</span></div>'
+    +'<div class="mside right"><div class="mteam right"><div class="nm">'+esc(m.away)+'</div><div class="rl">ГОСТИ</div></div>'+emblem(m.away)+'</div>'
+    +'</div></div>';
+}
+
+function standings(confArr){
+  const rows=confArr.map(function(c){return {c:c,i:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};});
+  const idx={};
+  rows.forEach(function(r,k){ idx[r.c]=k; });
+  state.matches.forEach(function(m){
+    if(m.status!=='fin') return;
+    const h=idx[m.home], a=idx[m.away];
+    if(h===undefined||a===undefined) return;
+    rows[h].i++; rows[a].i++;
+    rows[h].gf+=m.hs; rows[h].ga+=m.as;
+    rows[a].gf+=m.as; rows[a].ga+=m.hs;
+    if(m.hs>m.as){ rows[h].w++; rows[a].l++; rows[h].pts+=3; }
+    else if(m.hs<m.as){ rows[a].w++; rows[h].l++; rows[a].pts+=3; }
+    else { rows[h].d++; rows[a].d++; rows[h].pts++; rows[a].pts++; }
+  });
+  rows.sort(function(x,y){ return y.pts-x.pts || (y.gf-y.ga)-(x.gf-x.ga) || y.gf-x.gf || x.c.localeCompare(y.c); });
+  return rows;
+}
+
+function tableHTML(conf,compact){
+  const rows=standings(CONFS[conf]);
+  let h='<table class="tbl"><tr>';
+  if(compact){ h+='<th class="tl">К</th><th>И</th><th>О</th>'; }
+  else { h+='<th>#</th><th class="tl">КЛАСС</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>М</th><th>О</th>'; }
+  h+='</tr>';
+  rows.forEach(function(r,i){
+    h+='<tr class="link" data-class="'+esc(r.c)+'">';
+    if(compact){ h+='<td class="tl">'+emblem(r.c)+'</td><td>'+r.i+'</td><td class="pts">'+r.pts+'</td>'; }
+    else {
+      h+='<td class="pos">'+(i+1)+'</td>';
+      h+='<td class="tl"><div style="display:flex;align-items:center;gap:8px">'+emblem(r.c)+esc(r.c)+'</div></td>';
+      h+='<td>'+r.i+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td>';
+      h+='<td>'+(r.gf+':'+r.ga)+'</td><td class="pts">'+r.pts+'</td>';
+    }
+    h+='</tr>';
+  });
+  h+='</table>';
+  return h;
+}
+
+function renderHome(){
+  document.getElementById('miniWest').innerHTML=tableHTML('west',true);
+  document.getElementById('miniEast').innerHTML=tableHTML('east',true);
+  const live=state.matches.filter(function(m){return m.status==='live';});
+  const next=state.matches.filter(function(m){return m.status==='sched';}).sort(byKickoff)[0];
+  const nm=document.getElementById('nextMatch');
+  if(live.length){
+    nm.innerHTML=live.map(matchCard).join('');
+  } else if(next){
+    nm.innerHTML=matchCard(next);
+  } else {
+    nm.innerHTML='<div class="card"><div class="empty">Матчей не запланировано</div></div>';
+  }
+  tick();
+}
+
+function renderMatches(){
+  const el=document.getElementById('matchList');
+  const list=state.matches.slice().sort(byKickoff);
+  const flt=currentFilter==='all'?list:list.filter(function(m){ return (currentFilter==='west')===CONFS.west.includes(m.home); });
+  el.innerHTML=flt.length?flt.map(matchCard).join(''):'<div class="card"><div class="empty">Матчей пока нет</div></div>';
+}
+
+function renderStandings(){
+  document.getElementById('standTable').innerHTML=tableHTML(currentConf,false);
+}
+
+function renderStats(){
+  document.getElementById('statsWest').innerHTML=tableHTML('west',true);
+  document.getElementById('statsEast').innerHTML=tableHTML('east',true);
+}
+
+function renderProfile(){
+  const c=currentProfile;
+  if(!c){ showPage('home'); return; }
+  const confKey=CONFS.west.includes(c)?'west':'east';
+  const conf=confKey==='west'?'ЗАПАД':'ВОСТОК';
+  const r=standings(CONFS[confKey]).filter(function(x){return x.c===c;})[0]||{i:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};
+  const col=COLORS[c]||'#2AA8E0';
+  let h='<div class="pf-head">'
+    +'<span class="em pf-em" style="background:linear-gradient(135deg,'+col+'cc,'+col+'55)">'+esc(c.replace('7',''))+'</span>'
+    +'<div><div class="pf-name">'+esc(c)+'</div><div class="pf-conf">КОНФЕРЕНЦИЯ «'+conf+'»</div></div></div>';
+  h+='<div class="statrow">'
+    +'<div class="statbox"><div><div class="v">'+r.i+'</div><div class="l">ИГР</div></div></div>'
+    +'<div class="statbox"><div><div class="v">'+r.w+'</div><div class="l">ПОБЕД</div></div></div>'
+    +'<div class="statbox"><div><div class="v">'+r.d+'</div><div class="l">НИЧЬИХ</div></div></div>'
+    +'<div class="statbox"><div><div class="v">'+r.l+'</div><div class="l">ПОРАЖ.</div></div></div>'
+    +'<div class="statbox"><div><div class="v">'+r.gf+':'+r.ga+'</div><div class="l">МЯЧИ</div></div></div>'
+    +'<div class="statbox"><div><div class="v">'+r.pts+'</div><div class="l">ОЧКИ</div></div></div>'
+    +'</div>';
+  h+='<h2 class="sec">КАЛЕНДАРЬ '+esc(c)+'</h2>';
+  const list=state.matches.filter(function(m){return m.home===c||m.away===c;}).sort(byKickoff);
+  h+=list.length?list.map(matchCard).join(''):'<div class="card"><div class="empty">Матчей пока нет</div></div>';
+  document.getElementById('profileBody').innerHTML=h;
+}
+
+function renderAdmin(){
+  const selH=document.getElementById('addHome'), selA=document.getElementById('addAway');
+  if(selH.options.length===0){
+    ALL.forEach(function(c){
+      selH.appendChild(new Option(c,c));
+      selA.appendChild(new Option(c,c));
+    });
+    selA.selectedIndex=1;
+  }
+  renderAdminList();
+}
+
+function renderAdminList(){
+  const el=document.getElementById('adminList');
+  const list=state.matches.slice().sort(byKickoff);
+  if(!list.length){ el.innerHTML='<div class="card"><div class="empty">Матчей пока нет — добавьте первый матч</div></div>'; return; }
+  el.innerHTML=list.map(function(m){
+    let controls='';
+    const sc='<div class="sc-wrap"><input class="sc" type="number" min="0" max="99" id="scH_'+m.id+'" value="'+(m.hs||0)+'"><b>:</b><input class="sc" type="number" min="0" max="99" id="scA_'+m.id+'" value="'+(m.as||0)+'"></div>';
+    if(m.status==='sched'){
+      controls='<button class="btn green sm" onclick="startMatch('+m.id+')"><span>МАТЧ НАЧАЛСЯ</span></button>'
+        +'<div class="sc-wrap">'+sc+'<button class="btn sm" onclick="finishMatch('+m.id+')"><span>ВНЕСТИ СЧЁТ</span></button></div>';
+    } else if(m.status==='live'){
+      controls='<button class="btn yellow sm" onclick="interruptMatch('+m.id+')"><span>МАТЧ ПРЕРВАН</span></button>'
+        +'<div class="sc-wrap">'+sc+'<button class="btn green sm" onclick="saveLive('+m.id+')"><span>СОХРАНИТЬ СЧЁТ</span></button>'
+        +'<button class="btn sm" onclick="finishMatch('+m.id+')"><span>ЗАВЕРШИТЬ МАТЧ</span></button></div>';
+    } else {
+      controls='<div class="sc-wrap">'+sc+'<button class="btn sm" onclick="updateFinal('+m.id+')"><span>СОХРАНИТЬ СЧЁТ</span></button></div>';
+    }
+    return '<div class="admin-item">'
+      +'<div class="ai-top"><div><div class="ai-teams">'+esc(m.home)+' — '+esc(m.away)+'</div>'
+      +'<div class="ai-meta">'+confName(m)+' · '+fmtDate(m.date)+' · '+esc(m.time)+' · текущий счёт '+scoreTxt(m)+'</div></div>'
+      +badgeOf(m)+'</div>'
+      +'<div class="ai-controls">'+controls
+      +'<button class="btn ghost sm" onclick="editMatch('+m.id+')"><span>ИЗМЕНИТЬ</span></button>'
+      +'<button class="btn red sm" id="delBtn_'+m.id+'" onclick="delMatch('+m.id+')"><span>УДАЛИТЬ</span></button>'
+      +'</div>'
+      +'<div id="editBox_'+m.id+'"></div>'
+      +'</div>';
+  }).join('');
+}
+
+function readScore(id){
+  const h=document.getElementById('scH_'+id), a=document.getElementById('scA_'+id);
+  let hs=parseInt(h.value,10), as=parseInt(a.value,10);
+  if(isNaN(hs)||hs<0) hs=0; if(isNaN(as)||as<0) as=0;
+  if(hs>99)hs=99; if(as>99)as=99;
+  return [hs,as];
+}
+function getMatch(id){ return state.matches.filter(function(m){return m.id===id;})[0]; }
+function startMatch(id){ const m=getMatch(id); if(!m||m.status==='fin')return; m.status='live'; save(); renderAll(); }
+function interruptMatch(id){ const m=getMatch(id); if(!m)return; m.status='sched'; save(); renderAll(); }
+function saveLive(id){
+  const m=getMatch(id); if(!m||m.status!=='live')return;
+  const s=readScore(id); m.hs=s[0]; m.as=s[1]; save(); renderAll();
+}
+function finishMatch(id){
+  const m=getMatch(id); if(!m)return;
+  const s=readScore(id); m.hs=s[0]; m.as=s[1]; m.status='fin'; save(); renderAll();
+}
+function updateFinal(id){
+  const m=getMatch(id); if(!m||m.status!=='fin')return;
+  const s=readScore(id); m.hs=s[0]; m.as=s[1]; save(); renderAll();
+}
+
+let editOpen=null;
+function editMatch(id){
+  const m=getMatch(id); if(!m)return;
+  const box=document.getElementById('editBox_'+id);
+  if(editOpen===id){ box.innerHTML=''; editOpen=null; return; }
+  editOpen=id;
+  let opts=function(sel){
+    return ALL.map(function(c){ return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'; }).join('');
+  };
+  box.innerHTML='<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(42,168,224,.2)">'
+    +'<div class="formrow"><div class="fld"><label>ХОЗЯЕВА</label><select id="edH_'+id+'">'+opts(m.home)+'</select></div>'
+    +'<div class="fld"><label>ГОСТИ</label><select id="edA_'+id+'">'+opts(m.away)+'</select></div></div>'
+    +'<div class="formrow"><div class="fld"><label>ДАТА</label><input type="date" id="edD_'+id+'" value="'+esc(m.date)+'"></div>'
+    +'<div class="fld"><label>ВРЕМЯ</label><input type="time" id="edT_'+id+'" value="'+esc(m.time)+'"></div></div>'
+    +'<div class="formrow"><button class="btn sm" onclick="applyEdit('+id+')"><span>СОХРАНИТЬ</span></button>'
+    +'<button class="btn ghost sm" onclick="cancelEdit('+id+')"><span>ОТМЕНА</span></button></div></div>';
+}
+function cancelEdit(id){ const box=document.getElementById('editBox_'+id); if(box)box.innerHTML=''; editOpen=null; }
+function applyEdit(id){
+  const m=getMatch(id); if(!m)return;
+  const h=document.getElementById('edH_'+id), a=document.getElementById('edA_'+id);
+  const d=document.getElementById('edD_'+id), t=document.getElementById('edT_'+id);
+  if(h.value===a.value){ alert('Класс не может играть сам с собой'); return; }
+  m.home=h.value; m.away=a.value;
+  if(d.value) m.date=d.value;
+  if(t.value) m.time=t.value;
+  save(); editOpen=null; renderAll();
+}
+
+let delArm={};
+function delMatch(id){
+  const btn=document.getElementById('delBtn_'+id);
+  if(!delArm[id]){
+    delArm[id]=true;
+    btn.innerHTML='<span>ТОЧНО УДАЛИТЬ?</span>';
+    setTimeout(function(){ delArm[id]=false; if(document.getElementById('delBtn_'+id)) renderAdminList(); },3000);
+    return;
+  }
+  delArm[id]=false;
+  state.matches=state.matches.filter(function(m){return m.id!==id;});
+  save(); renderAll();
+}
+
+let addArm=false;
+function armBtn(btn,fn){
+  if(!btn.dataset.arm){
+    btn.dataset.arm='1';
+    btn.dataset.orig=btn.innerHTML;
+    btn.innerHTML='<span>ТОЧНО? НАЖМИТЕ ЕЩЁ РАЗ</span>';
+    setTimeout(function(){ if(btn.dataset.arm){ delete btn.dataset.arm; btn.innerHTML=btn.dataset.orig; } },3000);
+  } else {
+    delete btn.dataset.arm;
+    fn();
+  }
+}
+
+function addMatch(){
+  const h=document.getElementById('addHome').value, a=document.getElementById('addAway').value;
+  const d=document.getElementById('addDate').value, t=document.getElementById('addTime').value;
+  const msg=document.getElementById('addMsg');
+  if(h===a){ msg.textContent='Выберите разные классы'; msg.style.color='#E74C3C'; return; }
+  if(!d||!t){ msg.textContent='Укажите дату и время'; msg.style.color='#E74C3C'; return; }
+  state.matches.push({id:state.nextId,home:h,away:a,date:d,time:t,status:'sched',hs:0,as:0});
+  state.nextId++;
+  save(); msg.textContent='Матч добавлен: '+h+' — '+a+', '+fmtDate(d)+' в '+t;
+  msg.style.color='#2ECC71'; renderAll();
+}
+
+function clearResults(){
+  state.matches.forEach(function(m){ m.status='sched'; m.hs=0; m.as=0; });
+  save(); renderAll();
+}
+function resetSchedule(){
+  state.matches=defaults(); state.nextId=13; save(); renderAll();
+}
+
+function renderAll(){
+  if(currentPage==='home')renderHome();
+  if(currentPage==='matches')renderMatches();
+  if(currentPage==='table')renderStandings();
+  if(currentPage==='stats')renderStats();
+  if(currentPage==='profile')renderProfile();
+  if(currentPage==='admin')renderAdmin();
+  tick();
+}
+
+/* Обратный отсчёт */
+function nextSched(){
+  return state.matches.filter(function(m){return m.status==='sched';}).sort(byKickoff)[0];
+}
+let cdTarget=null;
+function tick(){
+  const n=nextSched();
+  const dEl=document.getElementById('cdD');
+  if(!dEl) return;
+  if(!n){
+    document.getElementById('heroTag').innerHTML='<span>РАСПИСАНИЕ ЗАВЕРШЕНО</span>';
+    document.getElementById('heroSub').textContent='ОЖИДАЙТЕ ОБНОВЛЕНИЯ РАСПИСАНИЯ';
+    ['cdD','cdH','cdM','cdS'].forEach(function(i){ document.getElementById(i).textContent='00'; });
+    return;
+  }
+  const key=n.date+' '+n.time;
+  if(cdTarget!==key){ cdTarget=key; document.getElementById('heroSub').textContent='ДО МАТЧА '+n.home+' — '+n.away; }
+  const diff=new Date(n.date+'T'+n.time+':00').getTime()-Date.now();
+  if(diff<=0){ cdTarget=null; renderHome(); return; }
+  const s=Math.floor(diff/1000);
+  document.getElementById('cdD').textContent=pad(Math.floor(s/86400));
+  document.getElementById('cdH').textContent=pad(Math.floor(s/3600)%24);
+  document.getElementById('cdM').textContent=pad(Math.floor(s/60)%60);
+  document.getElementById('cdS').textContent=pad(s%60);
+}
+function pad(n){ return (n<10?'0':'')+n; }
+
+/* Вход администратора */
+let tapCount=0, tapTimer=null;
+document.getElementById('emblem').addEventListener('click',function(){
+  if(isAdmin){ showPage('admin'); return; }
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer=setTimeout(function(){ tapCount=0; },2000);
+  if(tapCount>=5){ tapCount=0; openPin(); }
+});
+
+function openPin(){
+  pinPhase=state.pin?'enter':'setup1';
+  pinTemp='';
+  document.getElementById('pinTitle').textContent=state.pin?'Введите PIN-код':'Придумайте PIN-код (4 цифры)';
+  document.getElementById('pinInput').value='';
+  document.getElementById('pinMsg').textContent='';
+  document.getElementById('pinInput').style.display='block';
+  document.getElementById('pinOk').style.display='inline-block';
+  document.getElementById('pinReset').style.display=state.pin?'block':'none';
+  document.getElementById('pinOverlay').classList.add('show');
+  document.getElementById('pinInput').focus();
+}
+function closePin(){ document.getElementById('pinOverlay').classList.remove('show'); pinPhase=null; }
+
+document.getElementById('pinOk').addEventListener('click',function(){
+  const v=document.getElementById('pinInput').value.trim();
+  const msg=document.getElementById('pinMsg');
+  if(!/^\d{4}$/.test(v)){ msg.textContent='Введите ровно 4 цифры'; return; }
+  if(pinPhase==='setup1'){
+    pinTemp=v;
+    pinPhase='setup2';
+    document.getElementById('pinTitle').textContent='Повторите PIN-код';
+    document.getElementById('pinInput').value='';
+    msg.style.color='#8ca3bc';
+    msg.textContent='Введите тот же код ещё раз';
+    return;
+  }
+  if(pinPhase==='setup2'){
+    if(v===pinTemp){
+      state.pin=v; save();
+      grantAdmin();
+    } else {
+      pinPhase='setup1'; pinTemp='';
+      msg.style.color='#E74C3C';
+      msg.textContent='Коды не совпали. Придумайте заново';
+      document.getElementById('pinTitle').textContent='Придумайте PIN-код (4 цифры)';
+      document.getElementById('pinInput').value='';
+    }
+    return;
+  }
+  if(pinPhase==='enter'){
+    if(v===state.pin){ grantAdmin(); }
+    else { msg.style.color='#E74C3C'; msg.textContent='Неверный PIN-код'; document.getElementById('pinInput').value=''; }
+  }
+});
+function grantAdmin(){
+  isAdmin=true;
+  closePin();
+  document.body.classList.add('is-admin');
+  showPage('admin');
+}
+document.getElementById('pinCancel').addEventListener('click',closePin);
+document.getElementById('pinOverlay').addEventListener('click',function(e){ if(e.target===this) closePin(); });
+document.getElementById('pinInput').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('pinOk').click(); });
+
+let resetArm=false;
+document.getElementById('pinReset').addEventListener('click',function(){
+  if(!resetArm){
+    resetArm=true;
+    this.textContent='Точно сбросить? Нажмите ещё раз';
+    setTimeout(function(){ resetArm=false; document.getElementById('pinReset').textContent='Сбросить PIN'; },3000);
+  } else {
+    resetArm=false;
+    state.pin=null; save();
+    pinPhase='setup1'; pinTemp='';
+    document.getElementById('pinTitle').textContent='Придумайте PIN-код (4 цифры)';
+    document.getElementById('pinInput').value='';
+    document.getElementById('pinMsg').style.color='#2ECC71';
+    document.getElementById('pinMsg').textContent='PIN сброшен. Придумайте новый';
+    document.getElementById('pinReset').textContent='Сбросить PIN';
+    document.getElementById('pinReset').style.display='none';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click',function(){
+  isAdmin=false;
+  document.body.classList.remove('is-admin');
+  showPage('home');
+});
+document.getElementById('addBtn').addEventListener('click',addMatch);
+document.getElementById('clearBtn').addEventListener('click',function(){ armBtn(this,clearResults); });
+document.getElementById('resetBtn').addEventListener('click',function(){ armBtn(this,resetSchedule); });
+document.getElementById('backBtn').addEventListener('click',function(){ showPage('home'); });
+
+document.querySelectorAll('.nav-item').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(b.dataset.page==='admin'&&!isAdmin){ openPin(); return; }
+    showPage(b.dataset.page);
+  });
+});
+document.getElementById('matchFilter').addEventListener('click',function(e){
+  const b=e.target.closest('.chip'); if(!b)return;
+  currentFilter=b.dataset.f;
+  this.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('active',c===b); });
+  renderMatches();
+});
+document.getElementById('confTabs').addEventListener('click',function(e){
+  const b=e.target.closest('.chip'); if(!b)return;
+  currentConf=b.dataset.c;
+  this.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('active',c===b); });
+  renderStandings();
+});
+document.addEventListener('click',function(e){
+  const tr=e.target.closest('tr.link');
+  if(tr&&tr.dataset.class){ currentProfile=tr.dataset.class; showPage('profile'); }
+});
+
+function renderApp(){ renderAll(); }
+renderApp();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
